@@ -1,0 +1,79 @@
+<main>
+  <h1>BarCodeReader — Angular</h1>
+  <p class="sub">
+    The library is a scanner primitive. This button and everything below it is
+    app code; on a scan it runs <code>onScanned()</code>.
+  </p>
+
+  <div class="actions">
+    <button class="primary" (click)="scan()" [disabled]="scanning()">
+      {{ scanning() ? "Scanning…" : "Scan a code" }}
+    </button>
+    <button (click)="stop()" [disabled]="!scanning()">Stop</button>
+
+    <div class="menu-wrap">
+      <button class="icon" (click)="toggleMenu()" aria-label="Camera options">⋮</button>
+      @if (menuOpen()) {
+        <div class="menu">
+          @if (cameras().length > 1) {
+            <div class="menu-item">
+              <label>Camera</label>
+              <select
+                [value]="selectedCamera()"
+                (change)="onCameraChange($any($event.target).value)"
+              >
+                @for (c of cameras(); track c.deviceId) {
+                  <option [value]="c.deviceId">{{ c.label }}</option>
+                }
+              </select>
+            </div>
+          }
+          @if (torchAvailable()) {
+            <div class="menu-item">
+              <label>Flash</label>
+              <button class="toggle-btn" [class.on]="torchOn()" (click)="toggleTorch()">
+                {{ torchOn() ? "On" : "Off" }}
+              </button>
+            </div>
+          }
+          <div class="menu-item">
+            <label>Show video</label>
+            <input type="checkbox" [checked]="showVideo()" (change)="toggleShowVideo()" />
+          </div>
+          <div class="menu-item menu-head"><label>Read these codes</label></div>
+          @for (f of formatList; track f) {
+            <div class="menu-item">
+              <label>{{ f }}</label>
+              <input type="checkbox" [checked]="formats()[f]" (change)="toggleFormat(f)" />
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <label class="file">
+      Upload image
+      <input type="file" accept="image/*" hidden (change)="upload($event)" />
+    </label>
+  </div>
+
+  <div #stage class="stage">
+    @if (!scanning()) {
+      <span class="muted">Result appears below</span>
+    } @else if (!showVideo()) {
+      <span class="muted">Scanning… (video hidden)</span>
+    }
+  </div>
+
+  @if (error(); as e) {
+    <div class="result error">{{ e }}</div>
+  }
+
+  @if (result(); as r) {
+    <div class="result"><span class="tag">{{ r.format }}</span> {{ r.text }}</div>
+  }
+
+  @if (libSize()) {
+    <p class="hint">Library size: {{ libSize() }}</p>
+  }
+</main>
