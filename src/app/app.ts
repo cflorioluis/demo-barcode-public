@@ -88,6 +88,8 @@ export class App {
     this.scanner.stop();
     this.menuOpen.set(false);
     this.torchAvailable.set(false);
+    this.result.set(null); // clear the last read
+    this.error.set(null);
     this.renderVideo();
   }
 
