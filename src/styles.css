@@ -1,1 +1,12 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global styles — fill the whole WebView, no white edges, no iOS bounce. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #0b1120; /* matches the app background, covers the safe areas */
+  overscroll-behavior: none; /* kill the iOS rubber-band bounce */
+}
+
+body {
+  overflow-x: hidden; /* never scroll sideways */
+}
