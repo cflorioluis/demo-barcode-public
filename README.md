@@ -1,38 +1,44 @@
 # BarCodeReader — Angular demo
 
-A complete, runnable **Angular v22** app (standalone, signals, zoneless) using
-the library. Scaffolded with the Angular CLI and wired to the local library.
+Angular demo of [**@cflorioluis/barcodereader**](https://www.npmjs.com/package/@cflorioluis/barcodereader)
+— a dependency-free QR + 1D barcode scanner (Rust core → WebAssembly).
 
-## Run
+**▶ Live demo:** https://demo-barcode-deploy.pages.dev
+*(open on a phone; camera needs HTTPS — this is served over HTTPS)*
+
+## What it shows
+
+- **Scan from the camera** — QR, EAN-13, EAN-8, UPC-A (supermarket barcodes).
+- **Scan from an image** (upload) with `scanFile`.
+- A ⋮ menu with **camera switch**, **torch/flash**, **"show video"** (scan without
+  the preview) and a **format picker** — all persisted in `localStorage`.
+- Decoding runs **off the main thread** (Web Worker + OffscreenCanvas), so the
+  preview stays smooth.
+
+The library is just a scanner primitive: your button calls
+`scanner.start(onResult)`, and `onResult` runs your action. Everything in this
+app around that is plain Angular.
+
+## Run it
 
 ```bash
-cd demo/angular
-npm install            # installs Angular + the local library (file:../..)
-ng serve --ssl         # HTTPS so getUserMedia works (or plain http on localhost)
+npm install
+npm start          # ng serve → http://localhost:4200
 ```
 
-Open the shown URL, click **Scan a code**, point at a QR. On a result the app
-runs `runAction()` — it opens URLs and "checks in" everything else. That
-`runAction` is the one place you'd wire your real behaviour. There's also an
-**Upload image** button that decodes a still photo.
-
-> If your Node is older than the CLI requires, use nvm: `nvm install 22 && nvm use 22`.
+Camera needs a secure context — `localhost` counts, so `npm start` works. On a
+LAN IP you'd need HTTPS.
 
 ## How it's wired
 
-| File | Role |
+| File | What |
 |------|------|
-| `src/app/scanner.service.ts` | wraps `BarcodeScanner` — `scanOnce`, `stop`, `video`, a `scanning` signal |
-| `src/app/app.ts` | the button + the **action** on scan (`runAction`) |
-| `src/app/app.html` | template with the new control flow (`@if`) |
-| `src/main.ts` | one-time `configure({ wasmPath })` for the WASM |
-| `angular.json` | copies `barcode_wasm_bg.wasm` from the package into build assets |
+| [`src/main.ts`](src/main.ts) | `configure({ wasmPath })` — points the lib at the `.wasm` asset |
+| [`src/app/scanner.service.ts`](src/app/scanner.service.ts) | wraps `BarcodeScanner` (signals) |
+| [`src/app/app.ts`](src/app/app.ts) | the UI: buttons, ⋮ menu, persistence, your `onScanned()` action |
+| [`angular.json`](angular.json) | copies `barcode_wasm_bg.wasm` into the build assets |
 
-The WASM is served as a static asset and loaded via `configure()` — the reliable
-path for Angular's builder. See
-[../../docs/wasm-bundling.md](../../docs/wasm-bundling.md).
+## Stack
 
-## Verified
-
-`ng build` succeeds; the app renders and decodes end-to-end (the upload path was
-tested with a real QR image → `https://kopynator.com`).
+Angular 22 (standalone, signals) · `@cflorioluis/barcodereader` (Rust + WASM) ·
+deployed as static files on Cloudflare Pages.
